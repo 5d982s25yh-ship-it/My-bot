@@ -115,7 +115,35 @@ async function start(){
     // === MENU ===
         if(cmd==='.menu'){ await reply('📋 MENU - ORGOGLIO MAROCCHINO 🇲🇦\n\n🎮 GIOCHI: .dado .slot .moneta .quiz .indovina .tris .duello .ship .fortuna .8ball\n👥 GRUPPO: .info .regole .top .profilo\n⬇️ DOWNLOAD: .tiktok .ig .ytmp3 .ytmp4 .fb\n😂 FUN: .bacio .abbraccio .schiaffo .gay .bello .coppia .barzelletta\n🛠️ UTILITY: .ora .meteo .traduci .calcola .qr .cerca .yt\n💰 ECONOMIA: .saldo .daily .shop .compra .regala .rapina .lavoro\n🤖 IA: .ai .gemini .img .chat\n\n👑 ADMIN: scrivi .adminpower'); return }
     if(cmd==='.adminpower'){ await reply('👑 ADMIN POWER - ORGOGLIO MAROCCHINO 🇲🇦\n.ban .promuovi .retrocedi .tagall .avviso .del .chiudi .apri .warn .unwarn .warns .muta .smuta .regole .link .cambio-nome .attiva .disattiva'); return }
-    if(cmd==='.profilo'){ const t=getTarget(m,args.slice(1))||sender; await reply(`👤 *PROFILO*\nNome: @${t.split('@')[0]}\nSoldi: ${soldi[t]||0} 💰\nLivello: ${livelli[t]||1}\nWarn: ${warns[t]||0}`); return }
+       if(cmd==='.profilo'){
+      const LINK_FORM = 'https://docs.google.com/forms/d/1rEed3-7U9zauRGHB6Uyz5M-cbpNMottldNf5-oaFYRE/viewform'
+      const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSItOU2MbHVLximYq1OSO4fX73SPcBNw9FWmwEKyGSIaXF6xaos9zjJni3HPnCPAyeX6-nfdPOONaOn/pub?output=csv'
+      try{
+        const res = await fetch(SHEET_CSV)
+        const csv = await res.text()
+        const righe = csv.split('\n').slice(1)
+        const mioNumero = sender.split('@')[0]
+        let trovato = null
+        for(let r of righe){
+          if(r.includes(mioNumero)){
+            const col = r.split(',')
+            trovato = { nome: col[1], eta: col[2], provenienza: col[3] }
+            break
+          }
+        }
+        if(!trovato){
+          await reply(`👤 *NON HAI UN PROFILO!*\n\nPer crearlo compila questo Form:\n${LINK_FORM}\n\nDopo che l'hai compilato, aspetta 10 secondi e scrivi di nuovo .profilo!`)
+          return
+        }
+        await reply(`👤 *PROFILO - ORGOGLIO MAROCCHINO 🇲🇦*\n\n📛 Nome: ${trovato.nome}\n🎂 Età: ${trovato.eta}\n📍 Provenienza: ${trovato.provenienza}\n💰 Soldi: ${soldi[sender]||0}\n⭐ Livello: ${livelli[sender]||1}\n⚠️ Warn: ${warns[sender]||0}`)
+        return
+      }catch(e){ await reply(`❌ Errore a leggere il Foglio!`); return }
+    }
+    if(cmd==='.modificaprofilo'){
+      const LINK_FORM = 'https://docs.google.com/forms/d/1rEed3-7U9zauRGHB6Uyz5M-cbpNMottldNf5-oaFYRE/viewform'
+      await reply(`✏️ *MODIFICA PROFILO*\n\nCompila di nuovo il Form per modificare:\n${LINK_FORM}\n\nDopo scrivi di nuovo .profilo!`)
+      return
+    }
     // === ADMIN ===
     if(['.ban','.promuovi','.retrocedi','.muta','.smuta','.warn','.unwarn','.warns','.chiudi','.apri','.tagall','.tutti','.del','.cambio-nome'].includes(cmd)){
       if(isGroup && !await isAdmin(sock,jid,sender) && !isOwner(sender)){ await reply('❌ Solo admin!'); return }
