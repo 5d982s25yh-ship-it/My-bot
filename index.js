@@ -127,7 +127,7 @@ async function start(){
         for(let r of righe){
           if(r.includes(mioNumero)){
             const col = r.split(',')
-            trovato = { nome: col[1], eta: col[2], provenienza: col[3] }
+            trovato = { nome: col[2], eta: col[5], provenienza: col[4] }
             break
           }
         }
