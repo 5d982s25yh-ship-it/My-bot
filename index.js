@@ -122,7 +122,7 @@ async function start(){
         const res = await fetch(SHEET_CSV)
         const csv = await res.text()
         const righe = csv.split('\n').slice(1)
-        const mioNumero = sender.split('@')[0]
+        const mioNumero = sender.split('@')[0].slice(-10)
         let trovato = null
         for(let r of righe){
           if(r.includes(mioNumero)){
