@@ -4,7 +4,6 @@ const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = requi
 const fs = require('fs')
 const Pino = require('pino')
 
-// --- SALVA / CARICA SESSIONE SU GITHUB ---
 async function saveToGithub() {
   try {
     if (!fs.existsSync('./auth_info/creds.json')) return
@@ -33,13 +32,22 @@ async function loadFromGithub() {
       fs.writeFileSync('./auth_info/creds.json', Buffer.from(j.content, 'base64'))
       console.log('✅ Sessione caricata da GitHub')
     }
-  } catch(e) { console.log('Nessuna sessione su GitHub, primo avvio') }
+  } catch(e) { console.log('Nessuna sessione, primo avvio') }
 }
 
 async function start() {
   await loadFromGithub()
   const { state, saveCreds } = await useMultiFileAuthState('./auth_info')
-  const sock = makeWASocket({ auth: state, logger: Pino({ level: 'silent' }), printQRInTerminal: true })
+  const sock = makeWASocket({ auth: state, logger: Pino({ level: 'silent' }) })
+
+  if (!sock.authState.creds.registered) {
+    setTimeout(async () => {
+      try {
+        const code = await sock.requestPairingCode(process.env.PHONE_NUMBER)
+        console.log('🔥 CODICE PAIRING: ' + code)
+      } catch(e) { console.log('Errore pairing', e.message) }
+    }, 3000)
+  }
 
   sock.ev.on('creds.update', async () => {
     await saveCreds()
@@ -63,7 +71,6 @@ async function start() {
     if (text.toLowerCase() === 'ciao') {
       await sock.sendMessage(from, { text: 'Ciao! Bot online ✅' })
     }
-    // QUI AGGIUNGI I TUOI COMANDI
   })
 }
 start()
