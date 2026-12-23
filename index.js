@@ -1,6 +1,6 @@
 // BOT ORGOGLIO MAROCCHINO 🇲🇦 - FIX SESSIONE 100%
 const http = require('http')
-const { default: makeWASocket, useSingleFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys')
+const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys')
 const fs = require('fs')
 const Pino = require('pino')
 const OWNER = (process.env.OWNER_NUMBER || '393716263185').replace(/[^0-9]/g,'')
@@ -11,8 +11,8 @@ const server = http.createServer((req,res)=>{ res.end('Bot online ✅ - Orgoglio
 server.listen(process.env.PORT || 3000)
 async function saveToGithub(){
   try{
-    if(!fs.existsSync('./session.json')) return
-    const content = Buffer.from(fs.readFileSync('./session.json')).toString('base64')
+    if(!fs.existsSync('./auth_info/Creds.json')) return
+    const content = Buffer.from(fs.readFileSync('./auth_info/creds.json')).toString('base64')
     let sha=null
     try{ const r=await fetch(`https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/contents/session.json`,{headers:{Authorization:`token ${process.env.GITHUB_TOKEN}`}}); const j=await r.json(); if(j.sha) sha=j.sha }catch(e){}
     await fetch(`https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/contents/session.json`,{method:'PUT',headers:{Authorization:`token ${process.env.GITHUB_TOKEN}`,'Content-Type':'application/json'},body:JSON.stringify({message:'save session',content,sha})})
@@ -23,7 +23,7 @@ async function loadFromGithub(){
   try{
     const r=await fetch(`https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/contents/session.json`,{headers:{Authorization:`token ${process.env.GITHUB_TOKEN}`}})
     const j=await r.json()
-    if(j.content){ fs.writeFileSync('./session.json', Buffer.from(j.content,'base64')); console.log('✅ Sessione caricata') }
+    if(!fs.existsSync('./auth_info')) fs.mkdirSync('./auth_info',{recursive:true}); fs.writeFileSync('./auth_info/creds.json', Buffer.from(j.content,'base64')); console.log('✅ Sessione caricata')
   }catch(e){ console.log('Primo avvio') }
 }
 function getTarget(m, args){
@@ -39,7 +39,7 @@ async function isAdmin(sock, gid, sender){
 }
 async function start(){
   await loadFromGithub()
-    const { state, saveCreds } = await useSingleFileAuthState('./session.json')
+    const { state, saveCreds } = await useSingleFileAuthState('./auth_info')
   const sock = makeWASocket({ auth: state, logger: Pino({level:'silent'}), browser: ['Chrome','Mac OS',''] })
   sock.ev.on('creds.update', async()=>{ await saveCreds(); await saveToGithub() })
   sock.ev.on('connection.update', async(u)=>{
