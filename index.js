@@ -75,7 +75,7 @@ async function start(){
   sock.ev.on('messages.upsert', async({messages})=>{
     const m=messages[0]; if(!m.message || m.key.fromMe) return
     const jid=m.key.remoteJid; const isGroup=jid.endsWith('@g.us')
-    const sender=m.key.participant || m.key.remoteJid
+    const sender = m.key.participantAlt || m.key.remoteJidAlt || m.key.participant || m.key.remoteJid
     const text = m.message.conversation || m.message.extendedTextMessage?.text || m.message.imageMessage?.caption || ''
     const low=text.toLowerCase().trim()
     // AUTO-RISPOSTA
