@@ -143,7 +143,7 @@ async function start(){
         }
         await reply(`👤 *PROFILO - ORGOGLIO MAROCCHINO 🇲🇦*\n\n📛 Nome: ${trovato.nome}\n🎂 Età: ${trovato.eta}\n📍 Provenienza: ${trovato.provenienza}\n💰 Soldi: ${soldi[sender]||0}\n⭐ Livello: ${livelli[sender]||1}\n⚠️ Warn: ${warns[sender]||0}`)
         return
-      }catch(e){ await reply(`❌ Errore a leggere il Foglio!`); return }
+      }catch(e){ console.log('FOGLIO ERRORE:', e.message); await reply('⚠️ Errore Foglio: ' + e.message); return }
     }
     if(cmd==='.modificaprofilo'){
       const LINK_FORM = 'https://docs.google.com/forms/d/1rEed3-7U9zauRGHB6Uyz5M-cbpNMottldNf5-oaFYRE/viewform'
