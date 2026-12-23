@@ -49,7 +49,7 @@ async function start() {
   sock.ev.on('creds.update', async () => { await saveCreds(); await saveToGithub() })
   sock.ev.on('connection.update', async (u) => {
     const { connection, lastDisconnect, qr } = u
-    if (qr) { lastQR = qr; console.log('🔥 QR PRONTO - Vai su /qr') }
+   if (qr) { lastQR = qr; console.log('🔥 QR LINK: https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(qr)) }
     if (connection === 'close') {
       const shouldReconnect = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut
       if (shouldReconnect) start()
