@@ -134,7 +134,7 @@ async function start(){
           if(r.includes(mioNumero)){
             const col = r.split(',')
           trovato = { nome: col[2], bio: col[3], citta: col[4], compleanno: col[5], stato: col[6], lavoro: col[7], hobby: col[8], musica: col[9], ig: col[10] }
-            break
+            
           }
         }
         if(!trovato){
