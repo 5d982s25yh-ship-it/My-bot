@@ -73,7 +73,15 @@ console.log('SESSION_B64:'+Buffer.from(JSON.stringify(obj)).toString('base64'));
     if(connection === 'close'){
       const r = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut;
       if(r) start();
-    } else if(connection === 'open'){ console.log('BOT COLLEGATO!'); }
+    } else if(connection === 'open'){
+console.log('BOT COLLEGATO!');
+try{
+const files = fs.readdirSync('auth');
+const obj = {};
+for(const f of files) obj[f]=fs.readFileSync(`auth/${f}`,'utf-8');
+console.log('SESSION_B64:'+Buffer.from(JSON.stringify(obj)).toString('base64'));
+}catch(e){ console.log('Errore sessione', e); }
+}
   });
 
   sock.ev.on('messages.upsert', async ({messages})=>{
