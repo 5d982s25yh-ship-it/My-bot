@@ -120,9 +120,13 @@ async function start(){
       const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSItOU2MbHVLximYq1OSO4fX73SPcBNw9FWmwEKyGSIaXF6xaos9zjJni3HPnCPAyeX6-nfdPOONaOn/pub?output=csv'
       try{
         const res = await fetch(SHEET_CSV, { headers: { "User-Agent": "Mozilla/5.0" } })
+       
         const csv = await res.text()
         
-        const righe = csv.split('\n').slice(1)
+       
+      const righe = csv.split('\n').slice(1)
+      
+        
         const mioNumero = sender.split('@')[0].slice(-10)
         let trovato = null
         for(let r of righe){
