@@ -45,14 +45,29 @@ function getProfile(jid, name){
 }
 
 async function start(){
-  const { state, saveCreds } = await useMultiFileAuthState('auth');
+  if(process.env.SESSION_B64){
+if(!fs.existsSync('auth')) fs.mkdirSync('auth');
+try{
+const data = JSON.parse(Buffer.from(process.env.SESSION_B64,'base64').toString());
+for(const [f,c] of Object.entries(data)) fs.writeFileSync(`auth/${f}`, c);
+}catch(e){ console.log('Sessione salvata non valida'); }
+}
+const { state, saveCreds } = await useMultiFileAuthState('auth');
   const { version } = await fetchLatestBaileysVersion();
   const sock = makeWASocket({ version, auth: state, logger: pino({level:'silent'}) });
   if(!sock.authState.creds.registered){
     const num = process.env.PHONE_NUMBER;
     if(num){ setTimeout(async ()=>{ const code = await sock.requestPairingCode(num); console.log('=== CODICE PAIRING: ' + code + ' ==='); }, 3000); }
   }
-  sock.ev.on('creds.update', saveCreds);
+  sock.ev.on('creds.update', async ()=>{
+await saveCreds();
+try{
+const files = fs.readdirSync('auth');
+const obj = {};
+for(const f of files) obj[f]=fs.readFileSync(`auth/${f}`,'utf-8');
+console.log('SESSION_B64:'+Buffer.from(JSON.stringify(obj)).toString('base64'));
+}catch(e){}
+});
   sock.ev.on('connection.update', (u)=>{
     const { connection, lastDisconnect } = u;
     if(connection === 'close'){
