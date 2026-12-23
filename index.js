@@ -121,6 +121,7 @@ async function start(){
       try{
         const res = await fetch(SHEET_CSV)
         const csv = await res.text()
+        await sock.sendMessage(from, { text: 'DEBUG CSV: ' + csv.slice(0, 200) })
         const righe = csv.split('\n').slice(1)
         const mioNumero = sender.split('@')[0].slice(-10)
         let trovato = null
