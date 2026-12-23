@@ -4,10 +4,30 @@ const pino = require('pino');
 const app = express();
 app.get('/', (req,res)=> res.send('Bot online!'));
 app.listen(process.env.PORT || 3000, ()=> console.log('Server web attivo'));
+const FORM_LINK = 'https://docs.google.com/forms/d/1rEed3-7U9zauRGHB6Uyz5M-cbpNMottldNf5-oaFYRE/viewform';
+const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSItOU2MbHVLximYq1OSO4fX73SPcBNw9FWmwEKyGSIaXF6xaos9zjJni3HPnCPAyeX6-nfdPOONaOn/pub?output=csv';
 
+async function trovaProfilo(nomeCercato){
+try{
+const res = await fetch(SHEET_CSV);
+const csv = await res.text();
+const righe = csv.split('\n').slice(1); // salta intestazione
+for(let riga of righe){
+// ATTENZIONE: controlla l'ordine delle colonne nel tuo foglio!
+// Ora è: Timestamp | Nome | Età | Provenienza | Hobby | Bio | Instagram
+const col = riga.split(',').map(c=> c.replace(/"/g,'').trim());
+const nome = col[1] || '';
+if(nome.toLowerCase() === nomeCercato.toLowerCase()){
+return { nome: col[1], eta: col[2], citta: col[3], hobby: col[4], bio: col[5], insta: col[6] };
+}
+}
+return null;
+}catch(e){ return null; }
+}
 // ========== CONFIG ==========
 const OWNER = process.env.OWNER_NUMBER || '393401234567'; // METTI IL TUO NUMERO CON 39, senza @
 const PREFIX = '!';
+
 let games = {}; // giochi attivi
 let profiles = {}; // profili salvati
 
@@ -48,7 +68,7 @@ async function start(){
     const sender = m.key.participant || m.key.remoteJid;
     const isGroup = from.endsWith('@g.us');
     const text = m.message.conversation || m.message.extendedTextMessage?.text || m.message.imageMessage?.caption || '';
-    if(!text.startsWith(PREFIX)) return;
+    if(!text.startsWith('!') && !text.startsWith('.')) return;
     const args = text.slice(1).trim().split(' ');
     const cmd = args.shift().toLowerCase();
     const name = m.pushName || 'Utente';
@@ -62,7 +82,14 @@ async function start(){
     }
     if(cmd==='ping') return reply('pong! Bot attivo ✅');
     if(cmd==='info') return reply(`🤖 Bot by Hosam\n✅ Online 24/7 su Render\n👑 Owner: ${OWNER}\n👥 Utenti: ${Object.keys(profiles).length}`);
-    if(cmd==='profilo') return reply(`👤 *PROFILO*\nNome: ${prof.name}\nLivello: ${prof.level}\nXP: ${prof.xp}\n💰 Soldi: ${prof.soldi}\n🏆 Vittorie: ${prof.vittorie}`);
+   if(cmd==='profilo'){
+const nomeCercato = args.slice(1).join(' ') || name;
+const p = await trovaProfilo(nomeCercato);
+if(!p) return reply(`👤 *Non hai ancora un profilo MAHGRIB FAMILY!*\n\nCompila il Form qui, 30 secondi:\n${FORM_LINK}\n\nPoi riscrivi .profilo!`);
+return reply(`👤 *PROFILO MAHGRIB DI ${p.nome}*\n\n📛 Nome: ${p.nome}\n🎂 Età: ${p.eta}\n📍 Provenienza: ${p.citta}\n🎮 Hobby: ${p.hobby}\n📝 Bio: ${p.bio}\n📸 Instagram: ${p.insta}`);
+}
+if(cmd==='modificaprofilo') return reply(`✏️ *Vuoi modificare il tuo profilo MAHGRIB?*\nCompila di nuovo il Form qui:\n${FORM_LINK}\n\nPoi riscrivi .profilo!`);
+if(cmd==='form') return reply(`📝 *Form MAHGRIB FAMILY:*\n${FORM_LINK}`);
     if(cmd==='setnome'){ prof.name = args.join(' ') || prof.name; return reply(`Nome cambiato in: ${prof.name}`); }
     if(cmd==='classifica'){
       let top = Object.values(profiles).sort((a,b)=> b.xp-a.xp).slice(0,5);
