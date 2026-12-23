@@ -128,12 +128,12 @@ async function start(){
       
         
         const mioNumero = sender.split('@')[0].slice(-10)
-        await reply("DEBUG NUMERO: " + mioNumero)
+        
         let trovato = null
         for(let r of righe){
           if(r.includes(mioNumero)){
             const col = r.split(',')
-            trovato = { nome: col[2], eta: col[5], provenienza: col[4] }
+          trovato = { nome: col[2], bio: col[3], citta: col[4], compleanno: col[5], stato: col[6], lavoro: col[7], hobby: col[8], musica: col[9], ig: col[10] }
             break
           }
         }
@@ -141,7 +141,7 @@ async function start(){
           await reply(`👤 *NON HAI UN PROFILO!*\n\nPer crearlo compila questo Form:\n${LINK_FORM}\n\nDopo che l'hai compilato, aspetta 10 secondi e scrivi di nuovo .profilo!`)
           return
         }
-        await reply(`👤 *PROFILO - ORGOGLIO MAROCCHINO 🇲🇦*\n\n📛 Nome: ${trovato.nome}\n🎂 Età: ${trovato.eta}\n📍 Provenienza: ${trovato.provenienza}\n💰 Soldi: ${soldi[sender]||0}\n⭐ Livello: ${livelli[sender]||1}\n⚠️ Warn: ${warns[sender]||0}`)
+        await reply(`👤 *PROFILO - ORGOGLIO MAROCCHINO* 🇲🇦\n\n📛 Nome: ${trovato.nome}\n📝 Biografia: ${trovato.bio}\n📍 Città: ${trovato.citta}\n🎂 Compleanno: ${trovato.compleanno}\n💍 Stato: ${trovato.stato}\n💼 Lavoro: ${trovato.lavoro}\n🎯 Hobby: ${trovato.hobby}\n🎵 Musica preferita: ${trovato.musica}\n📸 IG: ${trovato.ig}`)
         return
       }catch(e){ console.log('FOGLIO ERRORE:', e.message); await reply('⚠️ Errore Foglio: ' + e.message); return }
     }
