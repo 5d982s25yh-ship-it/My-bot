@@ -128,7 +128,7 @@ async function start(){
       
         
         const mioNumero = sender.split('@')[0].slice(-10)
-        await sock.sendMessage(from, { text: "DEBUG NUMERO: " + mioNumero })
+        await sock.sendMessage(message.key.remoteJid, { text: "DEBUG NUMERO: " + mioNumero })
         let trovato = null
         for(let r of righe){
           if(r.includes(mioNumero)){
