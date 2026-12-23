@@ -39,7 +39,7 @@ async function isAdmin(sock, gid, sender){
 }
 async function start(){
   await loadFromGithub()
-    const { state, saveCreds } = await useSingleFileAuthState('./auth_info')
+      const { state, saveCreds } = await useMultiFileAuthState('./auth_info')
   const sock = makeWASocket({ auth: state, logger: Pino({level:'silent'}), browser: ['Chrome','Mac OS',''] })
   sock.ev.on('creds.update', async()=>{ await saveCreds(); await saveToGithub() })
   sock.ev.on('connection.update', async(u)=>{
