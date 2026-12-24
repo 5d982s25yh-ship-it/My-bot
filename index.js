@@ -10,21 +10,30 @@ const PAROLACCE = ['bestemmia','cazzo','merda','puttana','vaffanculo','stronzo',
 const server = http.createServer((req,res)=>{ res.end('Bot online ✅ - Orgoglio Marocchino') })
 server.listen(process.env.PORT || 3000)
 async function saveToGithub(creds){
-  try{
-    if(!creds) return
-    const content = Buffer.from(JSON.stringify(creds)).toString('base64')
-    let sha=null
-    try{ const r=await fetch(`https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/contents/session.json`,{headers:{Authorization:`token ${process.env.GITHUB_TOKEN}`}}); const j=await r.json(); if(j.sha) sha=j.sha }catch(e){}
-    await fetch(`https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/contents/session.json`,{method:'PUT',headers:{Authorization:`token ${process.env.GITHUB_TOKEN}`,'Content-Type':'application/json'},body:JSON.stringify({message:'save session',content,sha})})
-    console.log('✅ Sessione salvata')
-  }catch(e){ console.log('ERRORE SALVATAGGIO', e.message) }
+  async function saveToGithub(creds){
+try{
+if(!creds) return
+const content = Buffer.from(JSON.stringify(creds)).toString('base64')
+let sha = null
+try{
+const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/contents/session.json`,{headers:{Authorization:`token ${process.env.GITHUB_TOKEN}`}})
+if(r.ok){ const j = await r.json(); sha = j.sha }
+}catch(e){}
+let body = {message:'update session', content}
+if(sha) body.sha = sha
+const put = await fetch(`https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/contents/session.json`,{method:'PUT', headers:{Authorization:`token ${process.env.GITHUB_TOKEN}`, 'Content-Type':'application/json'}, body: JSON.stringify(body)})
+if(!put.ok) console.log('ERRORE SALVATAGGIO', await put.text())
+else console.log('✅ Sessione salvata')
+}catch(e){ console.log('❌ ERRORE SALVATAGGIO', e.message) }
 }
 async function loadFromGithub(){
-  try{
-    const r=await fetch(`https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/contents/session.json`,{headers:{Authorization:`token ${process.env.GITHUB_TOKEN}`}})
-    const j=await r.json()
-    if(!fs.existsSync('./auth_info')) fs.mkdirSync('./auth_info',{recursive:true}); fs.writeFileSync('./auth_info/creds.json', Buffer.from(j.content,'base64')); console.log('✅ Sessione caricata')
-  }catch(e){ console.log('Primo avvio') }
+try{
+const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/contents/session.json`,{headers:{Authorization:`token ${process.env.GITHUB_TOKEN}`}})
+const j = await r.json()
+if(j && j.content){ fs.mkdirSync('./auth_info', {recursive:true}); fs.writeFileSync('./auth_info/creds.json', Buffer.from(j.content,'base64')); console.log('✅ Sessione caricata') }
+else console.log('Primo avvio')
+}catch(e){ console.log('Primo avvio') }
+}
 }
 function getTarget(m, args){
   const ctx = m.message?.extendedTextMessage?.contextInfo || {}
