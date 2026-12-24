@@ -1,6 +1,6 @@
 // BOT ORGOGLIO MAROCCHINO 🇲🇦 - FIX SESSIONE 100%
 const http = require('http')
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys')
+const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, downloadContentFromMessage } = require('@whiskeysockets/baileys')
 const fs = require('fs')
 const Pino = require('pino')
 const OWNER = (process.env.OWNER_NUMBER || '393716263185').replace(/[^0-9]/g,'')
