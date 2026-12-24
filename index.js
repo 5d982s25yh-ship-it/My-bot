@@ -140,15 +140,15 @@ if(cmd==='.abroad'){
   if(args[1]==='del'){ let d=(args[2]||'').replace(/[^0-9]/g,''); global.allowedAbroad=(global.allowedAbroad||[]).filter(x=>x!==d); await reply('Esteri rimosso ❌'); return }
   let n=(args[1]||'').replace(/[^0-9]/g,''); if(!n) return reply('Scrivi: .abroad 3461234567'); global.allowedAbroad=global.allowedAbroad||[]; if(!global.allowedAbroad.includes(n)) global.allowedAbroad.push(n); await reply('Numero estero +'+n+' ora puo entrare ✅')
   if(cmd=='.s'||cmd=='.sticker'||cmd=='.stiker'){
-let q=m.quoted||m.msg?.contextInfo?.quotedMessage;
+let q=m.message?.extendedTextMessage?.contextInfo?.quotedMessage;
 if(q?.viewOnceMessage) q=q.viewOnceMessage.message;
 if(q?.viewOnceMessageV2) q=q.viewOnceMessageV2.message;
 if(q?.imageMessage) q={imageMessage:q.imageMessage};
 if(q?.videoMessage) q={videoMessage:q.videoMessage};
 let t=q?Object.keys(q)[0]:null;
 if(!q||(t!='imageMessage'&&t!='videoMessage')){
-let own=m.msg?.imageMessage||m.msg?.videoMessage;
-if(own){ q={}; if(m.msg?.imageMessage) q={imageMessage:m.msg.imageMessage}; else q={videoMessage:m.msg.videoMessage}; t=Object.keys(q)[0]; }
+let own=m.message?.imageMessage||m.message?.videoMessage;
+if(own){ q={}; if(m.message?.imageMessage) q={imageMessage:m.message.imageMessage}; else q={videoMessage:m.message.videoMessage}; t=Object.keys(q)[0]; }
 }
 if(!q||(t!='imageMessage'&&t!='videoMessage')){await reply('❌ Rispondi ad una foto, video o audio!');return}
 try{
