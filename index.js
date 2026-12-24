@@ -9,7 +9,7 @@ let botAttivo = true
 const PAROLACCE = ['bestemmia','cazzo','merda','puttana','vaffanculo','stronzo','bastardo','troia','figlio di puttana']
 const server = http.createServer((req,res)=>{ res.end('Bot online ✅ - Orgoglio Marocchino') })
 server.listen(process.env.PORT || 3000)
-async function saveToGithub(creds){
+
   async function saveToGithub(creds){
 try{
 if(!creds) return
@@ -34,7 +34,7 @@ if(j && j.content){ fs.mkdirSync('./auth_info', {recursive:true}); fs.writeFileS
 else console.log('Primo avvio')
 }catch(e){ console.log('Primo avvio') }
 }
-}
+
 function getTarget(m, args){
   const ctx = m.message?.extendedTextMessage?.contextInfo || {}
   if(ctx.participant) return ctx.participant
