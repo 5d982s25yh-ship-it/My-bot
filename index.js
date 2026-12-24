@@ -47,7 +47,7 @@ async function isAdmin(sock, gid, sender){
   try{ const meta = await sock.groupMetadata(gid); return meta.participants.find(p=>p.id===sender)?.admin != null }catch(e){ return false }
 }
 async function start(){
-  await loadFromGithub()
+  await loadfromGithub()
       const { state, saveCreds } = await useMultiFileAuthState('./auth_info')
   const sock = makeWASocket({ auth: state, logger: Pino({level:'silent'}), browser: ['Chrome','Mac OS',''] }) 
   sock.ev.on('creds.update', async()=>{ await saveCreds(); await saveToGithub(state.creds) })
