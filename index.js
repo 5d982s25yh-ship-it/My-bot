@@ -130,6 +130,18 @@ if (connection === 'open') { console.log('BOT COLLEGATO!'); lastQR = ''; saveToG
 if(cmd==='.abroad'){
   if(args[1]==='del'){ let d=(args[2]||'').replace(/[^0-9]/g,''); global.allowedAbroad=(global.allowedAbroad||[]).filter(x=>x!==d); await reply('Esteri rimosso ❌'); return }
   let n=(args[1]||'').replace(/[^0-9]/g,''); if(!n) return reply('Scrivi: .abroad 3461234567'); global.allowedAbroad=global.allowedAbroad||[]; if(!global.allowedAbroad.includes(n)) global.allowedAbroad.push(n); await reply('Numero estero +'+n+' ora puo entrare ✅')
+  if(cmd=='.s'||cmd=='.sticker'||cmd=='.stiker'){
+let q=m.quoted||m.msg?.contextInfo?.quotedMessage;
+let t=q?Object.keys(q)[0]:null;
+if(!q||(t!=='imageMessage'&&t!=='videoMessage'&&t!=='audioMessage')){await reply('❌ Rispondi ad una foto, video o audio!');return}
+try{
+let media=q[t];
+let stream=await downloadContentFromMessage(media,t.replace('Message',''));
+let buf=Buffer.concat([]);for await(const c of stream){buf=Buffer.concat([buf,c])}
+if(t==='audioMessage'){await sock.sendMessage(from,{audio:buf,mimetype:'audio/mp4',ptt:true},{quoted:m});await reply('🔊 Audio mandato! WhatsApp non permette sticker con audio!');return}
+await sock.sendMessage(from,{sticker:buf},{quoted:m});
+}catch(e){await reply('❌ Errore sticker, riprova!')}
+return}
 }
         if(cmd==='.menu'){ await reply('📋 MENU - ORGOGLIO MAROCCHINO 🇲🇦\n\n🎮 GIOCHI: .dado .slot .moneta .quiz .indovina .tris .duello .ship .fortuna .8ball\n👥 GRUPPO: .info .regole .top .profilo\n⬇️ DOWNLOAD: .tiktok .ig .ytmp3 .ytmp4 .fb\n😂 FUN: .bacio .abbraccio .schiaffo .gay .bello .coppia .barzelletta\n🛠️ UTILITY: .ora .meteo .traduci .calcola .qr .cerca .yt\n💰 ECONOMIA: .saldo .daily .shop .compra .regala .rapina .lavoro\n🤖 IA: .ai .gemini .img .chat\n\n👑 ADMIN: scrivi .adminpower'); return }
     if(cmd==='.adminpower'){ await reply('👑 ADMIN POWER - ORGOGLIO MAROCCHINO 🇲🇦\n.ban .promuovi .retrocedi .tagall .avviso .del .chiudi .apri .warn .unwarn .warns .muta .smuta .regole .link .cambio-nome .attiva .disattiva'); return }
