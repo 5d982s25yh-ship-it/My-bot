@@ -141,13 +141,20 @@ if(cmd==='.abroad'){
   let n=(args[1]||'').replace(/[^0-9]/g,''); if(!n) return reply('Scrivi: .abroad 3461234567'); global.allowedAbroad=global.allowedAbroad||[]; if(!global.allowedAbroad.includes(n)) global.allowedAbroad.push(n); await reply('Numero estero +'+n+' ora puo entrare ✅')
   if(cmd=='.s'||cmd=='.sticker'||cmd=='.stiker'){
 let q=m.quoted||m.msg?.contextInfo?.quotedMessage;
+if(q?.viewOnceMessage) q=q.viewOnceMessage.message;
+if(q?.viewOnceMessageV2) q=q.viewOnceMessageV2.message;
+if(q?.imageMessage) q={imageMessage:q.imageMessage};
+if(q?.videoMessage) q={videoMessage:q.videoMessage};
 let t=q?Object.keys(q)[0]:null;
-if(!q||(t!=='imageMessage'&&t!=='videoMessage'&&t!=='audioMessage')){await reply('❌ Rispondi ad una foto, video o audio!');return}
+if(!q||(t!='imageMessage'&&t!='videoMessage')){
+let own=m.msg?.imageMessage||m.msg?.videoMessage;
+if(own){ q={}; if(m.msg?.imageMessage) q={imageMessage:m.msg.imageMessage}; else q={videoMessage:m.msg.videoMessage}; t=Object.keys(q)[0]; }
+}
+if(!q||(t!='imageMessage'&&t!='videoMessage')){await reply('❌ Rispondi ad una foto, video o audio!');return}
 try{
 let media=q[t];
 let stream=await downloadContentFromMessage(media,t.replace('Message',''));
 let buf=Buffer.concat([]);for await(const c of stream){buf=Buffer.concat([buf,c])}
-if(t==='audioMessage'){await sock.sendMessage(from,{audio:buf,mimetype:'audio/mp4',ptt:true},{quoted:m});await reply('🔊 Audio mandato! WhatsApp non permette sticker con audio!');return}
 await sock.sendMessage(from,{sticker:buf},{quoted:m});
 }catch(e){await reply('❌ Errore sticker, riprova!')}
 return}
