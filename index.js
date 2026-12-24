@@ -23,7 +23,7 @@ async function loadFromGithub(){
   try{
     const r=await fetch(`https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/contents/session.json`,{headers:{Authorization:`token ${process.env.GITHUB_TOKEN}`}})
     const j=await r.json()
-    if(!fs.!existsSync('./auth_info')) fs.mkdirSync('./auth_info',{recursive:true}); fs.writeFileSync('./auth_info/creds.json', Buffer.from(j.content,'base64')); console.log('✅ Sessione caricata')
+    if(fs.!existsSync('./auth_info')) fs.mkdirSync('./auth_info',{recursive:true}); fs.writeFileSync('./auth_info/creds.json', Buffer.from(j.content,'base64')); console.log('✅ Sessione caricata')
   }catch(e){ console.log('Primo avvio') }
 }
 function getTarget(m, args){
