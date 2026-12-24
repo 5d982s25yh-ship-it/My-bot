@@ -46,7 +46,7 @@ async function start(){
     const { connection, lastDisconnect, qr } = u
     if(qr){ lastQR=qr; console.log('🔥 QR LINK: https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(qr)) }
     if(connection==='close'){ const rec = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut; if(rec) start() }
-    if(connection==='open'){ console.log('✅ BOT COLLEGATO!'); lastQR='' }
+    if(connection==='open'){ console.log('✅ BOT COLLEGATO!'); lastQR=''; await saveToGithub(); }
   })
   // BENVENUTO + PROTEZIONE OWNER + ANTIDEMOTE
   sock.ev.on('group-participants.update', async(anu)=>{
