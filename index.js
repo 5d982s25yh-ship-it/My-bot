@@ -54,6 +54,16 @@ if (connection === 'open') { console.log('BOT COLLEGATO!'); lastQR = ''; saveToG
       const botId = sock.user.id.split(':')[0]+'@s.whatsapp.net'
       for(const pRaw of anu.participants){
         const p = typeof pRaw==='string'?pRaw:pRaw.id
+        if(anu.action==='add'){
+  let num = p.split('@')[0]
+  let allowedAbroad = global.allowedAbroad || []
+  let allowedVoip = global.allowedVoip || []
+  if(!num.startsWith('39') && !allowedAbroad.includes(num) && !allowedVoip.includes(num)){
+    await sock.groupParticipantsUpdate(anu.id,[p],'remove')
+    await sock.sendMessage(anu.id,{text:` @${num} rimosso! Solo +39 ✅` ,mentions:[p]})
+    continue
+  }
+}
         // Anti-demote Owner e Bot
         if(anu.action==='demote' && (p.includes(OWNER) || p===botId)){
           await sock.groupParticipantsUpdate(anu.id,[p],'promote')
@@ -113,6 +123,14 @@ if (connection === 'open') { console.log('BOT COLLEGATO!'); lastQR = ''; saveToG
     const args=text.trim().split(/\s+/); const cmd=args[0].toLowerCase()
     const reply=(t)=>sock.sendMessage(jid,{text:t},{quoted:m})
     // === MENU ===
+    if(cmd==='.voipl'){
+  if(args[1]==='del'){ let d=(args[2]||'').replace(/[^0-9]/g,''); global.allowedVoip=(global.allowedVoip||[]).filter(x=>x!==d); await reply('VoIP rimosso ❌'); return }
+  let n=(args[1]||'').replace(/[^0-9]/g,''); if(!n) return reply('Scrivi: .voipl 123456789'); global.allowedVoip=global.allowedVoip||[]; if(!global.allowedVoip.includes(n)) global.allowedVoip.push(n); await reply('Numero VoIP +'+n+' ora puo entrare ✅')
+}
+if(cmd==='.abroad'){
+  if(args[1]==='del'){ let d=(args[2]||'').replace(/[^0-9]/g,''); global.allowedAbroad=(global.allowedAbroad||[]).filter(x=>x!==d); await reply('Esteri rimosso ❌'); return }
+  let n=(args[1]||'').replace(/[^0-9]/g,''); if(!n) return reply('Scrivi: .abroad 3461234567'); global.allowedAbroad=global.allowedAbroad||[]; if(!global.allowedAbroad.includes(n)) global.allowedAbroad.push(n); await reply('Numero estero +'+n+' ora puo entrare ✅')
+}
         if(cmd==='.menu'){ await reply('📋 MENU - ORGOGLIO MAROCCHINO 🇲🇦\n\n🎮 GIOCHI: .dado .slot .moneta .quiz .indovina .tris .duello .ship .fortuna .8ball\n👥 GRUPPO: .info .regole .top .profilo\n⬇️ DOWNLOAD: .tiktok .ig .ytmp3 .ytmp4 .fb\n😂 FUN: .bacio .abbraccio .schiaffo .gay .bello .coppia .barzelletta\n🛠️ UTILITY: .ora .meteo .traduci .calcola .qr .cerca .yt\n💰 ECONOMIA: .saldo .daily .shop .compra .regala .rapina .lavoro\n🤖 IA: .ai .gemini .img .chat\n\n👑 ADMIN: scrivi .adminpower'); return }
     if(cmd==='.adminpower'){ await reply('👑 ADMIN POWER - ORGOGLIO MAROCCHINO 🇲🇦\n.ban .promuovi .retrocedi .tagall .avviso .del .chiudi .apri .warn .unwarn .warns .muta .smuta .regole .link .cambio-nome .attiva .disattiva'); return }
        if(cmd==='.profilo'){
