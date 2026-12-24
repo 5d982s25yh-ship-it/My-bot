@@ -130,6 +130,19 @@ if (connection === 'open') { console.log('BOT COLLEGATO!'); lastQR = ''; saveToG
     // ANTIDELETE - solo se scrivi .antidelete + tag
     if(!low.startsWith('.')) return
     const args=text.trim().split(/\s+/); const cmd=args[0].toLowerCase()
+    // STICKER - .s .sticker
+if(cmd=='.s'||cmd=='.sticker'||cmd=='.stiker'){
+try{
+let ctx=m.message?.extendedTextMessage?.contextInfo||m.message?.imageMessage?.contextInfo||m.message?.videoMessage?.contextInfo||null;
+let q=ctx?.quotedMessage||null;
+let t=q?Object.keys(q)[0]:null;
+if(!q||(t!=='imageMessage'&&t!=='videoMessage')){await sock.sendMessage(jid,{text:'❌ Rispondi ad una foto o video con .sticker!'},{quoted:m});return}
+let media=q[t];
+let stream=await downloadContentFromMessage(media,t.replace('Message',''));
+let buf=Buffer.concat([]);for await(const c of stream){buf=Buffer.concat([buf,c])}
+await sock.sendMessage(jid,{sticker:buf},{quoted:m});
+}catch(e){console.log('Errore sticker:',e);await sock.sendMessage(jid,{text:'❌ Errore sticker, riprova!'},{quoted:m})}
+return}
     const reply=(t)=>sock.sendMessage(jid,{text:t},{quoted:m})
     // === MENU ===
     if(cmd==='.voipl'){
