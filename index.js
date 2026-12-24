@@ -17,7 +17,7 @@ async function saveToGithub(){
     try{ const r=await fetch(`https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/contents/session.json`,{headers:{Authorization:`token ${process.env.GITHUB_TOKEN}`}}); const j=await r.json(); if(j.sha) sha=j.sha }catch(e){}
     await fetch(`https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/contents/session.json`,{method:'PUT',headers:{Authorization:`token ${process.env.GITHUB_TOKEN}`,'Content-Type':'application/json'},body:JSON.stringify({message:'save session',content,sha})})
     console.log('✅ Sessione salvata')
-  }catch(e){}
+  }catch(e){ console.log('ERRORE SALVATAGGIO', e.message) }
 }
 async function loadFromGithub(){
   try{
