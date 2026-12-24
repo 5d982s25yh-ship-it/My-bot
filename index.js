@@ -26,7 +26,7 @@ if(!put.ok) console.log('ERRORE SALVATAGGIO', await put.text())
 else console.log('✅ Sessione salvata')
 }catch(e){ console.log('❌ ERRORE SALVATAGGIO', e.message) }
 }
-async function loadFromGithub(){
+async function loadfromGithub(){
 try{
 const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/contents/session.json`,{headers:{Authorization:`token ${process.env.GITHUB_TOKEN}`}})
 const j = await r.json()
