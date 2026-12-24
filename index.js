@@ -9,10 +9,10 @@ let botAttivo = true
 const PAROLACCE = ['bestemmia','cazzo','merda','puttana','vaffanculo','stronzo','bastardo','troia','figlio di puttana']
 const server = http.createServer((req,res)=>{ res.end('Bot online ✅ - Orgoglio Marocchino') })
 server.listen(process.env.PORT || 3000)
-async function saveToGithub(){
+async function saveToGithub(creds){
   try{
-    if(!fs.existsSync('./auth_info/Creds.json')) return
-    const content = Buffer.from(fs.readFileSync('./auth_info/creds.json')).toString('base64')
+    if(!creds) return
+    const content = Buffer.from(JSON.stringify(creds)).toString('base64')
     let sha=null
     try{ const r=await fetch(`https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/contents/session.json`,{headers:{Authorization:`token ${process.env.GITHUB_TOKEN}`}}); const j=await r.json(); if(j.sha) sha=j.sha }catch(e){}
     await fetch(`https://api.github.com/repos/${process.env.GITHUB_OWNER}/${process.env.GITHUB_REPO}/contents/session.json`,{method:'PUT',headers:{Authorization:`token ${process.env.GITHUB_TOKEN}`,'Content-Type':'application/json'},body:JSON.stringify({message:'save session',content,sha})})
@@ -41,13 +41,13 @@ async function start(){
   await loadFromGithub()
       const { state, saveCreds } = await useMultiFileAuthState('./auth_info')
   const sock = makeWASocket({ auth: state, logger: Pino({level:'silent'}), browser: ['Chrome','Mac OS',''] }) 
-  sock.ev.on('creds.update', async()=>{ await saveCreds(); await saveToGithub() })
+  sock.ev.on('creds.update', async()=>{ await saveCreds(); await saveToGithub(state.creds) })
   sock.ev.on('connection.update', async (u) => {
 const { connection, lastDisconnect, qr } = u
 if (qr) { lastQR = qr; console.log('QR LINK: https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(qr)) }
 if (connection === 'close') { const rec = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut; if (rec) start() }
-if (connection === 'open') { console.log('BOT COLLEGATO!'); lastQR = ''; saveToGithub() }
-})
+   
+if (connection === 'open') { console.log('BOT COLLEGATO!'); lastQR = ''; saveToGithub(state.creds) } })
   // BENVENUTO + PROTEZIONE OWNER + ANTIDEMOTE
   sock.ev.on('group-participants.update', async(anu)=>{
     try{
